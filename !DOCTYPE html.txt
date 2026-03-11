@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mystery Riddle Scramble</title>
+
+<style>
+:root {
+    --baby-pink: #ffe4e1;
+    --accent-pink: #ff8da1;
+    --soft-blue: #8da1ff;
+    --white: #ffffff;
+}
+
+body {
+    background-color: var(--baby-pink);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.game-card {
+    background: var(--white);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    text-align: center;
+    width: 400px;
+}
+
+.jumble-text {
+    color: var(--accent-pink);
+    letter-spacing: 5px;
+    font-size: 2.5rem;
+    margin: 20px 0;
+    text-transform: uppercase;
+}
+
+.riddle-text {
+    font-size: 1.1rem;
+    color: #555;
+    min-height: 50px;
+}
+
+input {
+    padding: 12px;
+    width: 70%;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    font-size: 1rem;
+}
+
+.button-group {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.solve-btn { background-color: var(--accent-pink); color: white; }
+.next-btn { background-color: var(--soft-blue); color: white; }
+
+button:hover { opacity: 0.8; transform: scale(1.05); }
+
+.feedback {
+    font-weight: bold;
+    margin-top: 15px;
+    height: 20px;
+}
+
+.level-status {
+    margin-top: 20px;
+    color: #888;
+    font-size: 0.9rem;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-card">
+    <h1>🎀 Mystery Riddle 🧸</h1>
+    
+    <p id="riddle-display" class="riddle-text">Loading riddle...</p>
+    
+    <h2 id="jumble-display" class="jumble-text">JUMBLE</h2>
+
+    <div class="input-section">
+        <input type="text" id="user-input" placeholder="Your guess..." autocomplete="off">
+        <div class="button-group">
+            <button onclick="checkAnswer()" class="solve-btn">Solve</button>
+            <button id="next-btn" onclick="nextWord()" class="next-btn" style="display: none;">Next Word ➡️</button>
+        </div>
+    </div>
+
+    <p id="feedback-msg" class="feedback"></p>
+    <p class="level-status">Level: <span id="lvl">1</span>/20</p>
+</div>
+
+<script>
+const riddles = [
+    { q: "Keys but no locks, space but no room?", a: "KEYBOARD", j: "OYDKABER" },
+    { q: "Tall when young, short when old?", a: "CANDLE", j: "DLENAC" },
+    { q: "Broken before used?", a: "EGG", j: "GEG" },
+    { q: "Hands but can't clap?", a: "CLOCK", j: "KCOLC" },
+    { q: "One eye but can't see?", a: "NEEDLE", j: "EDELEN" },
+    { q: "Wetter as it dries?", a: "TOWEL", j: "LEWOT" },
+    { q: "Catch but not throw?", a: "COLD", j: "DLCO" },
+    { q: "Cities but no houses?", a: "MAP", j: "PAM" },
+    { q: "Others use it more than you?", a: "NAME", j: "EMAN" },
+    { q: "The more there is, the less you see?", a: "DARKNESS", j: "SSENKRAD" },
+    { q: "A neck but no head?", a: "BOTTLE", j: "ELTTOB" },
+    { q: "Holes but holds water?", a: "SPONGE", j: "GNESPO" },
+    { q: "Not a hand but has fingers?", a: "GLOVE", j: "EVOLG" },
+    { q: "Goes up but never down?", a: "AGE", j: "EGA" },
+    { q: "Has the most stories?", a: "LIBRARY", j: "YRARBIL" },
+    { q: "If I drink I die, if I eat I'm fine?", a: "FIRE", j: "ERIF" },
+    { q: "Stays in a corner, travels the world?", a: "STAMP", j: "PMATS" },
+    { q: "Has many teeth but no bite?", a: "COMB", j: "BMOC" },
+    { q: "Always in front of you but unseen?", a: "FUTURE", j: "ERUTUF" },
+    { q: "Has a head and a tail but no body?", a: "COIN", j: "NIOC" }
+];
+
+let level = 0;
+
+function displayRiddle() {
+    if (level < riddles.length) {
+        document.getElementById('riddle-display').innerText = riddles[level].q;
+        document.getElementById('jumble-display').innerText = riddles[level].j;
+        document.getElementById('lvl').innerText = level + 1;
+    } else {
+        document.getElementById('riddle-display').innerText = "Congratulations! 🏆";
+        document.getElementById('jumble-display').innerText = "YOU WON!";
+        document.querySelector('.input-section').style.display = 'none';
+    }
+}
+
+function checkAnswer() {
+    const input = document.getElementById('user-input');
+    const feedback = document.getElementById('feedback-msg');
+    const nextBtn = document.getElementById('next-btn');
+    const guess = input.value.toUpperCase().trim();
+
+    if (guess === riddles[level].a) {
+        feedback.innerText = "Correct! ✨";
+        feedback.style.color = "#4CAF50";
+        nextBtn.style.display = "inline-block";
+    } else {
+        feedback.innerText = "Try again! 🧸";
+        feedback.style.color = "#ff8da1";
+    }
+}
+
+function nextWord() {
+    level++;
+    document.getElementById('user-input').value = "";
+    document.getElementById('feedback-msg').innerText = "";
+    document.getElementById('next-btn').style.display = "none";
+    displayRiddle();
+}
+
+displayRiddle();
+</script>
+
+</body>
+</html>
